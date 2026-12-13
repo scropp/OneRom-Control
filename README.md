@@ -16,7 +16,7 @@
 3. Fit the target One ROM (host-control plus its flash images) in another free sideways socket. For a single-device setup the command image and the managed images share one One ROM.
 4. Power on. `*HELP` should show `OneROM 0.7.18` and `ONEROM`. `*HELP ONEROM` lists the commands.
 
-Bank numbers are the low aliases printed by `*ORSCAN` (`Bank 2`, `Bank 3`, …), not the `*ROMS` 14/15 style numbers.
+Bank arguments are decimal 0–15. Any Model B alias of the same socket is accepted (`2` and `14`, `3` and `15`); the ROM stores `bank AND 3`. `*ORSCAN` prints the lowest alias (`Bank 2`, `Bank 3`, …).
 
 ## Commands
 
