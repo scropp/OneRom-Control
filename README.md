@@ -1,40 +1,47 @@
-# OneROM 0.7.18 — BBC Model B
+# OneROM Control tool 0.7.18 — BBC Model B
 
-16K service ROM. Talks to a One ROM (firmware 0.8.2, host-control 0.1.8, RBCP 0.1.5) over the bus.
+A small suite of commands to manage OneRoms on a BBC Micro.
+
+## About
+
+The inspiration for this was a desire to switch between images on onerom without having to keep opening up the case of the computer or having to drill additional holes. This has been slightly undermined by the fact that I now have a USB cable poking out of the back of the machine so that I can update the onerom images on the fly!
+
+## Limitations
+
+* Currently I have only tested this on a stock BBC model B with a 1770 dfs module and a MMFS drive.
+* I have only tested this in sockets 14 and 15, so I have not yet played with language roms or OS roms, even though my original reason for getting the OneRom was to be able to switch between test roms and the OS rom while setting up the 1770 module.
+* I have not yet tested this on the Electron or other versions of the BBC. This is on my roadmap, but I remember seeing references to mode 7 in early test code, so I suspect there may be changes required.
+* I have not written this. It was created by steering a LLM to see what it was capable of.
+* There are lots of ways of making a computer lock up spectacularly by getting it to swap rom images on the fly.
+* These image changes will survive a Ctrl break, but I not a power cycle. That said, if you have your OneRom plugged into usb, the change will happily survive a power cycle of the computer.
+* At the moment it is not possible to switch between images of differing sizes. So if you have a mix of 8k and 16k images you will want to pad the 8k images and make them all target the same size roms.
 
 ## Package
 
 | File | Contents |
 |------|----------|
-| `onerom-0.7.18.rom` | 16384-byte image (`*HELP` shows `OneROM 0.7.18`) |
+| `onerom-0.7.18.rom` | rom image to install on a 16k rom|
 | `onerom-0.7.18.asm` | BeebAsm source |
 
 ## Install
 
-1. Program `onerom-0.7.18.rom` onto a One ROM over USB (boot/served image for that device).
-2. Fit that One ROM in a sideways socket that is **not** the OS or BASIC socket.
-3. Fit the target One ROM (host-control plus its flash images) in another free sideways socket. For a single-device setup the command image and the managed images share one One ROM.
-4. Power on. `*HELP` should show `OneROM 0.7.18` and `ONEROM`. `*HELP ONEROM` lists the commands.
-
-Bank arguments are decimal 0–15. Any Model B alias of the same socket is accepted (`2` and `14`, `3` and `15`); the ROM stores `bank AND 3`. `*ORSCAN` prints the lowest alias (`Bank 2`, `Bank 3`, …).
+1. Program `onerom-0.7.18.rom` onto a ROM.
+2. Fit that ROM in a sideways socket that is **not** the OS or BASIC socket.
+3. Configure the OneROM with all of the images targeting the same type of rom (eg. if you have 27128 and 27256 images make them all 27256 and pad the smaller ones.)
+4. Power on.
 
 ## Commands
 
 | Command | Use |
 |---------|-----|
-| `*ORSCAN (<V/B>) (<BANK>)` | Both optional. **V** (default) lists every populated flash image. **B** prints bank, protocol, and Boot/current/ram only. No bank → every answering One ROM. |
-| `*ORSWITCH (<BANK>) <n>` | Serve flash index `n` on that device. Bank required when more than one One ROM answers (`Need bank`). Same-type images only; otherwise `Incompatible image bN (RT/FT)` and no load. |
-| `*ORRECOVER (<BANK>)` | Double RBCP reset, enter command-response, then `LOAD_AND_EXIT` of the **boot** flash. Use after a dirty or desynchronised session. Bank required when more than one One ROM. Prints `Recovered`, or `Recover failed s=<step> rc=<n>`. |
-
-`*ORSCAN` with no arguments is enough for a first check. After `*ORSWITCH`, the new image is what starts on the next BREAK. There is no on-screen prompt for that.
+| `*ORSCAN (<V/B>) (<BANK>)` | **V** (default) lists flash images on device. **B** Brief details Only. If no bank is specified all installed OneROMS are identified and listed |
+| `*ORSWITCH (<BANK>) <n>` | Switch OneROM to serve selected image. <bank> is required if multiple OneROMs are installed. |
+| `*ORRECOVER (<BANK>)` | Probably pointless BS fix for when the tool gets hung up in command mode. The problem is that by the time you realise that this has happened a power cycle will probably be a better bet to get the rom back into normal mode. |
 
 ## Errors (selected)
 
 | Message | Meaning |
 |---------|---------|
 | `No One ROM` | Nothing answered RBCP on the chosen bank (or any bank). |
-| `Need bank` | More than one One ROM; supply the bank. |
-| `Incompatible image bN (RT/FT)` | Target flash type differs from the currently served type. |
-| `Recover failed s=<step> rc=<n>` | Recover path stopped at that step; try again or BREAK. |
-
-Do not leave an RBCP session open without `LOAD_AND_EXIT`. If the bus is left dirty, `*ORRECOVER (<BANK>)` is the intended repair.
+| `Need bank` | More than one OneROM; supply the bank. |
+| `Incompatible image bN (RT/FT)` | Target ROM image type differs from the currently served type. |
