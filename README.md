@@ -21,7 +21,11 @@ The inspiration for this was a desire to switch between images on OneROM without
 | File | Contents |
 |------|----------|
 | `onerom.rom` | ROM image to install on a 16K ROM |
-| `src/onerom.asm` | BeebAsm source |
+| `onerom.ssd` | DFS disc with `SCAN` / `SWITCH` / `RECOVER` and on-disc README |
+| `src/onerom.asm` | BeebAsm source for the service ROM |
+| `src/onerom-disc.asm` | BeebAsm source for the disc utilities |
+| `src/README.txt` | On-disc README text (CRLF, Mode 7 line lengths) |
+| `tests/` | Host regression tests (`test_mmfs_type.py`, `test_disc.py`) |
 
 ## 0.7.26 fix (MMFS `*TYPE`)
 
@@ -37,7 +41,7 @@ In addition add the host control user plugin to the OneROM.
 
 ## Disc usage
 
-Optional disc utils (no sideways ROM required for the `*RUN` tools): `*RUN SCAN` / `SWITCH` / `RECOVER`. Bank 0–15 (`AND 3`).
+Load `onerom.ssd` and `*RUN SCAN` / `SWITCH` / `RECOVER` (no sideways ROM required for the `*RUN` tools). Bank 0–15 (`AND 3`).
 
 ## Commands
 
