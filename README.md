@@ -29,7 +29,7 @@ The inspiration for this was a desire to switch between images on OneROM without
 
 ## 0.7.26 fix (MMFS `*TYPE`)
 
-With OneROM in a higher socket than MMFS (e.g. 14/15 vs 13), `*TYPE README` could fail with **Bad command** / **Bad program** even though MMFS 1.60 provides `*TYPE`. Cause: service call 4 wrote private workspace and ZP before rejecting foreign commands. Fix: peek the first character; if it is not `O`, return `A=4` without touching workspace. `*ORSCAN` / `*ORSWITCH` / `*ORRECOVER` behaviour is unchanged.
+ OneROM in a higher socket than another rom was blocking *RUN operations from other roms. Fix: peek the first character; if it is not `O`, return `A=4` without touching workspace. `*ORSCAN` / `*ORSWITCH` / `*ORRECOVER` behaviour is unchanged.
 
 ## Install
 
@@ -41,7 +41,7 @@ In addition add the host control user plugin to the OneROM.
 
 ## Disc usage
 
-Load `onerom.ssd` and `*RUN SCAN` / `SWITCH` / `RECOVER` (no sideways ROM required for the `*RUN` tools). Bank 0–15 (`AND 3`).
+Load `onerom.ssd` and `*SCAN` / `*SWITCH` / `*RECOVER` (removed the OR prefix to make it fit on the disc)
 
 ## Commands
 
@@ -49,12 +49,12 @@ Load `onerom.ssd` and `*RUN SCAN` / `SWITCH` / `RECOVER` (no sideways ROM requir
 |---------|-----|
 | `*ORSCAN (<V/B>) (<BANK>)` | **V** (default) lists flash images on device. **B** Brief details Only. If no bank is specified all installed OneROMS are identified and listed |
 | `*ORSWITCH (<BANK>) <n>` | Switch OneROM to serve selected image. <bank> is required if multiple OneROMs are installed. |
-| `*ORRECOVER (<BANK>)` | Probably pointless BS fix for when the tool gets hung up in command mode. The problem is that by the time you realise that this has happened a power cycle will probably be a better bet to get the rom back into normal mode. |
+| `*ORRECOVER (<BANK>)` | Probably pointless fix for when the tool gets hung up in command mode. The problem is that by the time you realise that this has happened a power cycle will probably be a better bet to get the rom back into normal mode. |
 
 ## Errors (selected)
 
 | Message | Meaning |
 |---------|---------|
-| `No One ROM` | Nothing answered RBCP on the chosen bank (or any bank). |
+| `No OneROM` | Nothing answered RBCP on the chosen bank (or any bank). |
 | `Need bank` | More than one OneROM; supply the bank. |
 | `Incompatible image bN (RT/FT)` | Target ROM image type differs from the currently served type. |
