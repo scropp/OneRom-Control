@@ -1,4 +1,4 @@
-# OneROM Control tool 0.7.18 - BBC Model B
+# OneROM Control tool 0.7.26 - BBC Model B
 
 A small suite of commands to manage OneROM on a BBC Micro.
 
@@ -20,16 +20,24 @@ The inspiration for this was a desire to switch between images on OneROM without
 
 | File | Contents |
 |------|----------|
-| `onerom-0.7.18.rom` | rom image to install on a 16k rom|
-| `onerom-0.7.18.asm` | BeebAsm source |
+| `onerom.rom` | ROM image to install on a 16K ROM |
+| `src/onerom.asm` | BeebAsm source |
+
+## 0.7.26 fix (MMFS `*TYPE`)
+
+With OneROM in a higher socket than MMFS (e.g. 14/15 vs 13), `*TYPE README` could fail with **Bad command** / **Bad program** even though MMFS 1.60 provides `*TYPE`. Cause: service call 4 wrote private workspace and ZP before rejecting foreign commands. Fix: peek the first character; if it is not `O`, return `A=4` without touching workspace. `*ORSCAN` / `*ORSWITCH` / `*ORRECOVER` behaviour is unchanged.
 
 ## Install
 
-1. Program `onerom-0.7.18.rom` onto a ROM.
+1. Program `onerom.rom` onto a ROM.
 2. Fit that ROM in a sideways socket that is **not** the OS or BASIC socket.
 3. Configure the OneROM with all of the images targeting the same type of rom (eg. if you have 27128 and 27256 images make them all 27256 and pad the smaller ones.)
 In addition add the host control user plugin to the OneROM.
 5. Power on.
+
+## Disc usage
+
+Optional disc utils (no sideways ROM required for the `*RUN` tools): `*RUN SCAN` / `SWITCH` / `RECOVER`. Bank 0–15 (`AND 3`).
 
 ## Commands
 
