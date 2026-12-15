@@ -1,4 +1,4 @@
-# OneROM Control tool 0.7.18 — BBC Model B
+# OneROM Control tool 0.7.18 - BBC Model B
 
 A small suite of commands to manage OneRoms on a BBC Micro.
 
