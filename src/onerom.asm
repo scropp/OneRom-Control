@@ -1,4 +1,5 @@
-\\ OneROM M7b 0.7.18 — BBC-safe HELP notation; *HELP / *HELP ONEROM
+\\ OneROM M7b 0.7.26 — svc4 early-out: do not touch WS/ZP for non-OR* cmds
+\\ (HW: *TYPE README → Bad command+Bad program with 0.7.18 present; without OK)
 
 oswrch = &FFEE
 osasci = &FFE3
@@ -94,22 +95,19 @@ z_namep = &8E
 org &8000
 .start
 
-jmp language
+equb 0, 0, 0             ; not a language (do not RTS into MOS)
 jmp service
 equb &82
 equb copyright - start
-equb 31                  ; binary 0.7.18
+equb 39                  ; binary 0.7.26
 equs "OneROM"
 equb 0
-equs "0.7.18"
+equs "0.7.26"
 equb 0
 .copyright
 equb 0
 equs "(C)2026 OneROM"
 equb 0
-
-.language
-rts
 
 \\ ------------------------------------------------------------
 .service
@@ -239,14 +237,14 @@ bne pdh1
 rts
 
 .help_brief
-equs "OneROM 0.7.18"
+equs "OneROM 0.7.26"
 equb 13
 equs "  ONEROM"
 equb 13
 equb 0
 
 .help_detail
-equs "OneROM 0.7.18"
+equs "OneROM 0.7.26"
 equb 13
 equs "  ORSCAN (<V/B>) (<BANK>)"
 equb 13
@@ -257,15 +255,31 @@ equb 13
 equb 0
 
 \\ ------------------------------------------------------------
+\\ Service 4: all our names start with 'O'. Foreign commands
+\\ (*TYPE / *LIST / …) must not write private WS or ZP &76-&88
+\\ before MMFS (lower slot) sees the same (&F2),Y line.
 .svc_cmd
 stx z_own_tmp
 sty z_cmdy_tmp
-\\ Workspace page before any match (OS may already have smashed ZP)
+dey
+.cmd_sksp
+iny
+lda (cmdptr),Y
+cmp #32
+beq cmd_sksp
+jsr upcase
+cmp #'O'
+beq cmd_maybe
+ldy z_cmdy_tmp
+ldx z_own_tmp
+lda #4
+rts
+.cmd_maybe
+\\ First char O — only now arm workspace and match full names.
 ldx z_own_tmp
 lda pwsp,X
-bne cmd_ws
-jmp brk_nows
-.cmd_ws
+beq cmd_nows
+bmi cmd_nows
 sta z_wsp
 lda z_own_tmp
 ldx #wv_own
@@ -298,6 +312,21 @@ jsr var_get
 tax
 lda #4
 rts
+\\ No private page: BRK via &0100 (must not use z_wsp/z_stub).
+.cmd_nows
+lda #0
+sta &0100
+lda #&A5
+sta &0101
+ldx #0
+.cmd_nw_lp
+lda msg_nows,X
+sta &0102,X
+beq cmd_nw_go
+inx
+bne cmd_nw_lp
+.cmd_nw_go
+jmp &0100
 
 .match_orscan
 ldx #0
@@ -3421,4 +3450,4 @@ stub_len = stub_end - stub_src
 org &C000
 .end
 
-save "onerom-m7-0.7.18.rom", start, end
+save "onerom-m7-0.7.26.rom", start, end

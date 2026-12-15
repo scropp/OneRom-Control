@@ -1,0 +1,10 @@
+ORSWITC 1 multi => 'Need bank'
+ORRECOV bare multi => 'Need bank'
+ORSWITC bare => 'Syntax'
+ORSWITC 2 1 => 'Switched 1' frame=02020001
+ORSWITC 14 1 => 'Switched 1'
+Incompatible => 'Incompatible image b2 (0A/0B)'
+ORRECOV 2 => 'Recovered'
+SCAN B 2 => 'SCAN\n\nBank 2 proto 0.1.5\nBoot 0 current 0 ram 0'
+ORSWITC 1 single => 'Switched 1'
+ORSCAN none => 'SCAN\nNo One ROM'

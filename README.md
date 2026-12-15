@@ -1,4 +1,4 @@
-# OneROM Control tool 0.7.18 - BBC Model B
+# OneROM Control tool 0.7.26 - BBC Model B
 
 A small suite of commands to manage OneROM on a BBC Micro.
 
@@ -20,16 +20,28 @@ The inspiration for this was a desire to switch between images on OneROM without
 
 | File | Contents |
 |------|----------|
-| `onerom-0.7.18.rom` | rom image to install on a 16k rom|
-| `onerom-0.7.18.asm` | BeebAsm source |
+| `onerom.rom` | ROM image to install on a 16K ROM |
+| `onerom.ssd` | DFS disc with `SCAN` / `SWITCH` / `RECOVER` and on-disc README |
+| `src/onerom.asm` | BeebAsm source for the service ROM |
+| `src/onerom-disc.asm` | BeebAsm source for the disc utilities |
+| `src/README.txt` | On-disc README text (CRLF, Mode 7 line lengths) |
+| `tests/` | Host regression tests (`test_mmfs_type.py`, `test_disc.py`) |
+
+## 0.7.26 fix (MMFS `*TYPE`)
+
+ OneROM in a higher socket than another rom was blocking *RUN operations from other roms. Fix: peek the first character; if it is not `O`, return `A=4` without touching workspace. `*ORSCAN` / `*ORSWITCH` / `*ORRECOVER` behaviour is unchanged.
 
 ## Install
 
-1. Program `onerom-0.7.18.rom` onto a ROM.
+1. Program `onerom.rom` onto a ROM.
 2. Fit that ROM in a sideways socket that is **not** the OS or BASIC socket.
 3. Configure the OneROM with all of the images targeting the same type of rom (eg. if you have 27128 and 27256 images make them all 27256 and pad the smaller ones.)
 In addition add the host control user plugin to the OneROM.
 5. Power on.
+
+## Disc usage
+
+Load `onerom.ssd` and `*SCAN` / `*SWITCH` / `*RECOVER` (removed the OR prefix to make it fit on the disc)
 
 ## Commands
 
@@ -37,12 +49,12 @@ In addition add the host control user plugin to the OneROM.
 |---------|-----|
 | `*ORSCAN (<V/B>) (<BANK>)` | **V** (default) lists flash images on device. **B** Brief details Only. If no bank is specified all installed OneROMS are identified and listed |
 | `*ORSWITCH (<BANK>) <n>` | Switch OneROM to serve selected image. <bank> is required if multiple OneROMs are installed. |
-| `*ORRECOVER (<BANK>)` | Probably pointless BS fix for when the tool gets hung up in command mode. The problem is that by the time you realise that this has happened a power cycle will probably be a better bet to get the rom back into normal mode. |
+| `*ORRECOVER (<BANK>)` | Probably pointless fix for when the tool gets hung up in command mode. The problem is that by the time you realise that this has happened a power cycle will probably be a better bet to get the rom back into normal mode. |
 
 ## Errors (selected)
 
 | Message | Meaning |
 |---------|---------|
-| `No One ROM` | Nothing answered RBCP on the chosen bank (or any bank). |
+| `No OneROM` | Nothing answered RBCP on the chosen bank (or any bank). |
 | `Need bank` | More than one OneROM; supply the bank. |
 | `Incompatible image bN (RT/FT)` | Target ROM image type differs from the currently served type. |
