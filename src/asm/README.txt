@@ -1,4 +1,4 @@
-OneROM 1.00
+OneROM 0.8.0
 
 <X> is needed, (<X>) is optional.
 

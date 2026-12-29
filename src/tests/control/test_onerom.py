@@ -396,9 +396,9 @@ def test_no_workspace():
 
 def test_help():
     r = run({1: ROM}, "", rom=1, a=9)
-    assert (r.a, r.x, r.y) == (9, 1, 0) and r.out == "\nOneROM 1.00\n  ONEROM\n"
+    assert (r.a, r.x, r.y) == (9, 1, 0) and r.out == "\nOneROM 0.8.0\n  ONEROM\n"
     r = run({1: ROM}, "onerom", rom=1, a=9)
-    assert r.out == ("\nOneROM 1.00\n  ORSCAN (<V/B>) (<ROM ID>)\n  ORSWITCH <ROM ID> <n>\n"
+    assert r.out == ("\nOneROM 0.8.0\n  ORSCAN (<V/B>) (<ROM ID>)\n  ORSWITCH <ROM ID> <n>\n"
                      "  ORRECOVER <ROM ID>\n"), r.out
     assert run({1: ROM}, "DFS", rom=1, a=9).out == ""
 
@@ -477,7 +477,7 @@ def test_disc_layout():
 def test_disc_readme():
     text = DISC["README"][0]
     assert text == (ROOT / "src/asm/README.txt").read_bytes()
-    assert b"1.00" in text and all(len(x) <= 35 for x in text.split(b"\r\n"))
+    assert b"0.8.0" in text and all(len(x) <= 35 for x in text.split(b"\r\n"))
 
 
 def main():

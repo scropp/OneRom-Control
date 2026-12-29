@@ -6,4 +6,4 @@ set -e
 cd "$(dirname "$0")/asm"
 B=${BEEBASM:-beebasm}
 "$B" -i onerom.asm
-"$B" -i switch-disc.asm -do ../../release/BBC/onerom.ssd -title ONEROM100
+"$B" -i switch-disc.asm -do ../../release/BBC/onerom.ssd -title ONEROM080

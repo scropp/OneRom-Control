@@ -1,4 +1,4 @@
-# OneROM Control tool 1.00 - BBC Model B, B+, Master, Master Compact and Electron
+# OneROM Control tool 0.8.0 - BBC Model B, B+, Master, Master Compact and Electron
 
 A small suite of commands to manage OneROM on a BBC Micro, BBC Master or Acorn Electron.
 

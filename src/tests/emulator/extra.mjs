@@ -30,7 +30,7 @@ async dup(){ // 16K image in a 32K socket shows twice; two devices
 async brk(){ // BREAK after a switch: the MOS picks up the new ROM; over the language it waits for it
  for(const [k,b,rb] of [['B',14,15],['BPlus',2,3],['Master',6,3],['Compact',2,3],['Electron',3,12]]){ const d=one('b'); const s=k==='B'?{14:{dev:d},15:{dev:rom}}:{[b]:{dev:d},[rb]:{dev:rom}}; const m=await mk(k,s);
   await m.cmd('*ORSWITCH 1'); await brk(k,m);
-  const r=await m.cmd('*HELP'); const t=m.rd((k==='Electron'?0x2a0:0x2a1)+(k==='B'?14:b)); chk(`${k} new ROM found after BREAK, machine works`,t===0x82&&(k==='Master'||r.includes('OneROM 1.00')),r+t);}
+  const r=await m.cmd('*HELP'); const t=m.rd((k==='Electron'?0x2a0:0x2a1)+(k==='B'?14:b)); chk(`${k} new ROM found after BREAK, machine works`,t===0x82&&(k==='Master'||r.includes('OneROM 0.8.0')),r+t);}
  for(const k of ['B','BPlus','Master','Compact','Electron']){ const bas=k==='Electron'?R('/tmp/ref/ElectronFpga/roms/Basic2.rom'):R(/M|C/.test(k)?'/tmp/ref/b2/etc/roms/M128/3.20/basic4.rom':'/tmp/ref/jsbeeb/public/roms/BASIC.ROM');
   const alt=bas.slice(); alt[0x3ff0]^=1; const d=new OneRom('l',[{name:'BASIC',type:11,data:bas},{name:'BASIC2',type:11,data:alt}]);
   const b={B:12,BPlus:15,Master:12,Compact:14,Electron:10}[k], rb={B:14,BPlus:2,Master:3,Compact:2,Electron:12}[k];
