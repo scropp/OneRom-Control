@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>OneROM: the idiot's installation guide</title>
+<style>
+@page{size:A4;margin:16mm 17mm}
+body{font:12.5pt/1.45 "Segoe UI",Arial,"Liberation Sans",sans-serif;color:#1b1b1b}
+h1{font-size:25pt;margin:0 0 4pt}h2{font-size:16.5pt;margin:20pt 0 6pt;border-top:2pt solid #1b1b1b;padding-top:8pt;break-after:avoid}
+p{margin:6pt 0}ol,ul{margin:6pt 0;padding-left:20pt}li{margin:5pt 0;break-inside:avoid}
+.c{font:bold 11.5pt/1.4 Consolas,"Liberation Mono",monospace;background:#eef1f5;border:.75pt solid #b9c2cd;padding:6pt 9pt;margin:6pt 0;white-space:pre-wrap;break-inside:avoid}
+.s{font:11pt/1.35 Consolas,"Liberation Mono",monospace;background:#1b1b1b;color:#f4f4f4;padding:8pt 10pt;margin:6pt 0;white-space:pre-wrap;break-inside:avoid}
+.w{border:1.5pt solid #b3261e;padding:7pt 10pt;margin:9pt 0;break-inside:avoid}
+code{font-family:Consolas,"Liberation Mono",monospace;font-weight:bold}p code,li code,td code{white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:6pt 0}h3{font-size:13.5pt;margin:12pt 0 3pt;break-after:avoid}td,th{border:.75pt solid #9aa4b0;padding:5pt 7pt;text-align:left;vertical-align:top}tr{break-inside:avoid}
+</style>
+<h1>OneROM: the idiot's installation guide</h1>
+<p>For OneROM Control 1.00, on a Windows PC. Work from top to bottom.</p>
+<p>When you finish, your BBC will be able to list the ROM images in the OneROM and switch between them.</p>
+<div class="w"><b>Do the backup in Step 3.</b> Don't skip it.</div>
+
+<h2>What you need</h2>
+<ul>
+<li>A Model B, B+, Master, Master Compact or Electron, with your OneROM.</li>
+<li>A USB <b>data</b> cable to fit the OneROM. Some cables only charge.</li>
+<li>A Windows PC with an internet connection.</li>
+<li>Your usual way of loading DFS disc images on the BBC, such as an MMFS card or a Gotek. Without one, use the control ROM instead (see <b>Optional. Add the control ROM</b>).</li>
+</ul>
+
+<h2>Step 1. Put the files on the PC</h2>
+<ol>
+<li>Right-click the OneROM Control zip file and choose <b>Extract All</b>. Extract it to <code>C:\OneROM</code>.</li>
+<li>Open that folder until you see the <b>doc</b>, <b>release</b> and <b>src</b> folders. This is the <b>main folder</b>, where you work on the PC.</li>
+<li>In your web browser, go to <b>onerom.org/cli</b> and download the Windows version. Most PCs need the x86 64-bit one.</li>
+<li>Open that download and copy <code>onerom.exe</code> into the main folder, next to <b>release</b>.</li>
+</ol>
+
+<h2>Step 2. Check the PC can see the OneROM</h2>
+<ol>
+<li>Switch the BBC <b>off</b>. If you haven't used USB with the OneROM fitted before, take it out of the BBC first and note which way round the notch goes.</li>
+<li>Plug the USB cable into the OneROM and the PC.</li>
+<li>In the main folder, click the address bar at the top of the window, type <code>cmd</code> and press Enter. A black window opens. You type all the PC commands there, pressing Enter after each.</li>
+<li>Type:
+<div class="c">onerom scan</div></li>
+</ol>
+<p>Windows may warn you the first time you run something you downloaded. Check that the publisher is Piers Finlayson before you allow it.</p>
+<p>You should see a line starting <code>One ROM</code>, with its board and firmware version. If it lists more than one, unplug the others.</p>
+<p>Nothing found? Try another cable, then another USB socket.</p>
+
+<h2>Step 3. Make a backup</h2>
+<div class="c">onerom save --path backup</div>
+<p>A folder called <code>backup</code> appears in the main folder. Check that it has files in it. Don't go on until it does.</p>
+
+<h2>Step 4. Install the plugin</h2>
+<p>The BBC talks to the OneROM through a plugin called <b>host-control</b>. It needs version 0.1.3 or later.</p>
+<p>If <code>onerom scan</code> showed firmware older than <b>v0.8.2</b>, update that first:</p>
+<div class="c">onerom update firmware --version 0.8.2</div>
+<p>Then install the plugin:</p>
+<div class="c">onerom update plugin --plugin host-control</div>
+<p>Don't unplug anything until each one says it is complete. You only do this once.</p>
+
+<h2>Step 5. Add your ROM images</h2>
+<p>See what is on the OneROM already:</p>
+<div class="c">onerom scan --slots</div>
+<p>You need at least two images to switch between, and they must all be for the same type of chip. For the BBC that is normally <code>27128</code>, which is 16K. To add one:</p>
+<ol>
+<li>Copy the ROM file into the main folder. Give it a short name with no spaces, such as <code>myrom.rom</code>.</li>
+<li>For a 16K ROM, type this. The <code>label</code> is the name you will see on the BBC:
+<div class="c" style="font-size:10pt">onerom update add-slot --slot file=myrom.rom,type=27128,label=MYROM</div></li>
+<li>For an 8K ROM, type this instead. The <code>^</code> means "carry on to the next line":
+<div class="c" style="font-size:10pt">onerom update add-slot ^
+ --slot file=myrom.rom,type=27128,label=MYROM,size-handling=duplicate</div></li>
+</ol>
+<p>To put a different ROM in a slot you already have, use its number from the list:</p>
+<div class="c">onerom update slot --slot 2 --image myrom.rom</div>
+<div class="w"><b>The BBC normally starts with image 0.</b> If the OneROM is in the socket of a ROM the BBC can't do without, such as the disc system or BASIC, make sure image 0 is that ROM. Without it the BBC may not start, or can't load the disc in Step 6.</div>
+
+<h2>Step 6. Back to the BBC</h2>
+<ol>
+<li>Unplug the USB cable. If you took the OneROM out, make sure the BBC is off and put it back the same way round, with every pin in its hole.</li>
+<li>Put the disc image <code>onerom.ssd</code> on your MMFS card or Gotek as you normally would. It is in the <b>release</b> folder, inside <b>BBC</b>.</li>
+<li>Switch the BBC on, select the disc and type:
+<div class="c">*ORSCAN</div></li>
+</ol>
+<div class="w"><b>Save your BASIC program first.</b> The commands on the disc load into the memory it lives in.</div>
+<p>You should see something like this. Each line has the image number, the type of chip and the name.</p>
+<div class="s">ORSCAN
+
+ROM ID 2 proto 0.1.5
+ 0 27128 DFS
+ 1 27128 MYROM
+ 2 27128 VIEW
+Started with image 0, now using 0</div>
+<p>If the list is too long for the screen, hold <b>CTRL</b> and press <b>N</b> first. It then stops at each page until you press <b>SHIFT</b>. <b>CTRL</b> and <b>O</b> turns that off.</p>
+<p>Write down the <b>ROM ID</b> (2 here) and the number of the image you want. The last line shows which image it started with at power on, and which is in use now.</p>
+<p>On a plain Model B, sockets are listed as ROM IDs 0 to 3. Socket 14 shows as 2, and 15 shows as 3.</p>
+
+<h2>Step 7. Switch to another image</h2>
+<ol>
+<li>Type this, using your own ROM ID and image number:
+<div class="c">*ORSWITC 2 1</div>
+That is the command, then the <b>ROM ID</b>, then the <b>image number</b>.</li>
+<li>When it says <code>Switched 1, press CTRL-BREAK</code>, hold <b>CTRL</b> and press <b>BREAK</b>.</li>
+<li>Type <code>*HELP</code>. Most ROMs show their name in the list. You're done.</li>
+</ol>
+<p>If the ROM you replaced was in use, such as your disc system or BASIC, the BBC says so and waits until you press CTRL-BREAK.</p>
+<h3>Go back</h3>
+<div class="c">*ORRECOV 2</div>
+<p>This goes back to the image it started with. Press CTRL-BREAK afterwards.</p>
+<p>Switching the BBC off and on does the same, as long as the USB cable is unplugged. USB keeps the OneROM powered, so it stays on the image you chose.</p>
+
+<h2>Optional. Add the control ROM</h2>
+<p>The control ROM has the same commands. It saves you finding the disc, and it leaves your BASIC program alone. There are two ways to fit it:</p>
+<ul>
+<li><b>In its own chip.</b> Program <code>onerom.rom</code>, from <b>BBC</b> in the <b>release</b> folder, into a 16K ROM. Fit it in a spare sideways ROM socket, not the OS or BASIC socket.</li>
+<li><b>In the OneROM, as one of its images.</b> Connect the USB cable, open the black window as in Step 2 and type:
+<div class="c" style="font-size:10pt">onerom update add-slot ^
+ --slot file=release\BBC\onerom.rom,type=27128,label=ONEROM</div>
+The commands are then only there while that image is in use. Once you switch to another, you need the disc, or to switch off and on, to get back.</li>
+</ul>
+<p>To check it is running, type <code>*HELP ONEROM</code>. It lists the commands.</p>
+
+<h2>All the commands</h2>
+<p>In the lists on screen, <code>&lt;ROM ID&gt;</code> is something you must give, and <code>(&lt;ROM ID&gt;)</code> is something you can leave out.</p>
+<table><tr><th>On the disc</th><th>In the control ROM</th><th>What it does</th></tr>
+<tr><td><code>*ORSCAN</code></td><td><code>*ORSCAN</code></td><td>Lists the images in every OneROM</td></tr>
+<tr><td><code>*ORSCAN 2</code></td><td><code>*ORSCAN 2</code></td><td>Lists the images in the OneROM at ROM ID 2</td></tr>
+<tr><td><code>*ORSCAN B</code></td><td><code>*ORSCAN B</code></td><td>Finds every OneROM, but leaves out the lists</td></tr>
+<tr><td><code>*ORSWITC 2 1</code></td><td><code>*ORSWITCH 2 1</code></td><td>Uses image 1 at ROM ID 2 until power off. Press CTRL-BREAK afterwards.</td></tr>
+<tr><td><code>*ORRECOV 2</code></td><td><code>*ORRECOVER 2</code></td><td>Goes back to the image it started with. Press CTRL-BREAK afterwards.</td></tr></table>
+<p>DFS only allows seven letters in a name, so two are shorter on the disc. If you only have one OneROM, you can leave out the ROM ID.</p>
+
+<h2>If something goes wrong</h2>
+<table><tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>No One ROM</td><td>Check the ROM ID with <code>*ORSCAN</code>. If that finds nothing, install the plugin as in Step 4.</td></tr>
+<tr><td>Update host-control on One ROM, or Needs host-control 0.1.3 or later</td><td>The plugin is too old. Install it again as in Step 4.</td></tr>
+<tr><td>Need ROM ID</td><td>You have more than one OneROM. Put the ROM ID after the command.</td></tr>
+<tr><td>Out of range</td><td>There is no image with that number. Check with <code>*ORSCAN</code>.</td></tr>
+<tr><td>Incompatible image, or One ROM refused image</td><td>That image was made for a different type of chip. Add it again as in Step 5, with the same type as the others.</td></tr>
+<tr><td>The new ROM doesn't appear</td><td>Use CTRL-BREAK, not BREAK. Then type <code>*ORSCAN</code> and check that <code>now using</code> is your image.</td></tr>
+<tr><td>Your BASIC program has gone after CTRL-BREAK</td><td>If you used the control ROM, type <code>OLD</code>. That can't work if the switch added or removed a ROM that uses memory. The disc commands overwrite the program, so load it again.</td></tr>
+<tr><td>No workspace</td><td>Press BREAK and try again.</td></tr>
+<tr><td>PAGE too high</td><td>Press BREAK and try again. On a Model B with DFS, ADFS and a second processor together, switch the second processor off.</td></tr>
+<tr><td>File not found, or Bad command</td><td>Check the name with <code>*CAT</code> and that the right disc is selected. The long names only work with the control ROM.</td></tr>
+<tr><td><code>onerom</code> is not recognized</td><td>Copy <code>onerom.exe</code> into the main folder, as in Step 1, and open the black window from there.</td></tr>
+<tr><td>The BBC won't start</td><td>Switch it off and unplug USB for ten seconds, then try again. If it still won't start, restore your backup.</td></tr></table>
+<h3>Restore your backup</h3>
+<p>Connect the USB cable and open the black window as in Step 2, then type:</p>
+<div class="c">onerom program --config backup\config.json</div>
+<p>This puts back the images and settings you had at Step 3.</p>
+<p style="margin-top:14pt;font-size:9pt">OneROM Control is © 2026 UKWEBB and SCROPP, under the GNU General Public License version 3.</p>
+</html>
